@@ -1,0 +1,40 @@
+#------------------------------#
+#      Created by: SC-Dev      #
+#------------------------------#
+#------------------------------------#
+#      Replace [--BRACKETS--]        #
+#------------------------------------#
+
+$extensionId = "[--Insert Extension ID Here--]"
+$chromeUserDataDir = "C:\Users\[--USERNAME--]\AppData\Local\Google\Chrome\User Data\Default"
+
+$preferencesFile = Join-Path -Path $chromeUserDataDir -ChildPath "Preferences"
+$securePreferencesFile = Join-Path -Path $chromeUserDataDir -ChildPath "Secure Preferences"
+
+#----------------------#
+#      Function        #
+#----------------------#
+
+function Remove-Extension {
+    param (
+        [string]$filePath,
+        [string]$extId
+    )
+
+    if (Test-Path -Path $filePath) {
+        $json = Get-Content -Path $filePath -Raw | ConvertFrom-Json
+
+        if ($json.extensions.settings.$extId) {
+            $json.extensions.settings.PSObject.Properties.Remove($extId)
+            $json | ConvertTo-Json -Depth 100 | Set-Content -Path $filePath
+            Write-Host "Extension removed from $filePath"
+        } else {
+            Write-Host "Extension not found in $filePath"
+        }
+    } else {
+        Write-Host "$filePath not found"
+    }
+}
+
+Remove-Extension -filePath $preferencesFile -extId $extensionId
+Remove-Extension -filePath $securePreferencesFile -extId $extensionId
